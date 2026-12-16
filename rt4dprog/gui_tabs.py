@@ -939,13 +939,13 @@ class StartupTab(BaseTab):
         # message d'accueil (texte, 32 caractères)
         for _, _, _, _, _, _, group in S.STARTUP_FIELDS:
             if group not in forms:
-                box = QGroupBox(tr(group))
+                box = QGroupBox(tr_en(group))        # the radio's own menus: English
                 forms[group] = QFormLayout(box)
                 (left if group in (N_("Allumage"), N_("Au démarrage")) else right).addWidget(box)
                 self.boxes.append(box)
         self.e_msg = QLineEdit(maxLength=32)
         self.e_msg.editingFinished.connect(self.save_msg)
-        forms[N_("Allumage")].addRow(tr("Message d'accueil"), self.e_msg)
+        forms[N_("Allumage")].addRow(tr_en("Message d'accueil"), self.e_msg)
         for key, _, _, _, choices, label, group in S.STARTUP_FIELDS:
             if isinstance(choices, tuple):
                 w = QSpinBox(minimum=choices[0], maximum=choices[1])

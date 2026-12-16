@@ -63,3 +63,19 @@ def test_radio_menus_are_always_english():
     finally:
         i18n.load("fr")
     assert i18n.tr_en("Éclairage") == "Backlight"
+
+
+def test_key_and_startup_menus_are_always_english():
+    """Key functions and startup-menu fields mirror the radio's menus: English whatever the UI language."""
+    import importlib
+    from rt4dprog import stock
+    try:
+        for code in ("fr", "es", "de"):
+            i18n.load(code)
+            importlib.reload(stock)
+            assert stock.KEY_FUNCTIONS[0] == "No function"
+            assert stock.KEY_SLOTS[0][1] == "Side key 1 — short press"
+            assert stock.STARTUP_FIELDS[0][5] == "Logo at startup"
+    finally:
+        i18n.load("fr")
+        importlib.reload(stock)
