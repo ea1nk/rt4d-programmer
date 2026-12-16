@@ -1,8 +1,26 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+venv/
+.venv/
+*.egg-info/
+
+# Build output (PyInstaller, Inno Setup, local builds)
 build/
 dist/
-*.spec
-.pytest_cache/
-
 out/
+*.spec
+
+# macOS / editors
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Local files that must never be committed
+.env
+*.log
+notes.md
+.claude/settings.local.json
