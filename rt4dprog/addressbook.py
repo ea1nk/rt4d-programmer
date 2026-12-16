@@ -111,7 +111,7 @@ def cache_path() -> str:
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     else:
         base = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
-    d = os.path.join(base, "RT4D-Programmer")
+    d = os.path.join(base, "RT4D-CPS-Editor")
     os.makedirs(d, exist_ok=True)
     return os.path.join(d, "carnet-dmr.csv")
 
@@ -148,7 +148,7 @@ def download_radioid(progress: Progress = None, cancel: CancelCheck = None,
     except ImportError:
         ctx = ssl.create_default_context()
     log(tr("Téléchargement de la base RadioID.net…"))
-    req = urllib.request.Request(RADIOID_URL, headers={"User-Agent": "RT4D-Programmer"})
+    req = urllib.request.Request(RADIOID_URL, headers={"User-Agent": "RT4D-CPS-Editor"})
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=60) as r:
             total = int(r.headers.get("Content-Length") or 0)

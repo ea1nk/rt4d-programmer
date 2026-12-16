@@ -52,16 +52,16 @@ def _system_language(langs) -> str:
 
 def saved_language() -> str | None:
     try:
-        from PySide6.QtCore import QSettings
-        v = QSettings("F4JCF", "RT4D-Programmer").value("language", "")
+        from .settings import app_settings
+        v = app_settings().value("language", "")
         return str(v) or None
     except Exception:
         return None
 
 
 def save_language(code: str) -> None:
-    from PySide6.QtCore import QSettings
-    QSettings("F4JCF", "RT4D-Programmer").setValue("language", code)
+    from .settings import app_settings
+    app_settings().setValue("language", code)
 
 
 def load(code: str | None = None) -> str:

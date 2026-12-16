@@ -1,8 +1,10 @@
-# RT4D Programmer
+# RT4D CPS Editor
 
 **[Español → LEEME.md](LEEME.md)**
 
 > **This project is a fork** of [F4JCF/rt4d-programmer](https://github.com/F4JCF/rt4d-programmer) by Jean-Marie Bouthors (F4JCF), who wrote the original program. It is a derivative work, maintained here by **EA1NK - Shawn** ([ea1nk](https://github.com/ea1nk)). **From version 1.0 it is developed independently: no further changes are sent to the original repository**, and the in-app update check follows the releases of *this* repository.
+>
+> The program is renamed **RT4D CPS Editor** (it was *RT4D Programmer*) to tell it apart from the original; it has its own installer identity and settings (your previous settings are imported once).
 >
 > Changes in this fork: multilingual interface (French, English, Spanish, Italian, German) with a **Language** menu, English README, **macOS** build (`.app`, ad-hoc signed) and `/dev/cu.*` ports, the radio's own menus always shown in English (the firmware's default language), and an updater pointing to this repository. The original copyright and license are kept (see [License](#license-and-third-party-components)).
 
@@ -32,7 +34,6 @@ This program programs the **Radtel RT-4D** handheld radio on **Windows, Linux an
 - **Radio calibration** (Radio → Radio calibration): view the factory tables (transmit amplifier bias at high and low power, wide and narrow squelch, every 5 MHz). Modification is locked: the operator must give their callsign, copy a confirmation phrase and tick the warning, then copy it again before writing. Only the VHF 136-174 and UHF 400-480 MHz bands and these 6 tables can be modified, with a limited deviation from the original. The radio's calibration and backup copy are saved on the computer before each write, the written calibration is read back and compared, each operation is recorded in `journal-calibration.txt`, and “Restore a saved calibration” puts the original back.
 - **Frequency limits** (official firmware): the radio's 4 ranges, to forbid transmission on certain frequencies. One button limits transmission to the amateur bands 144-146 and 430-440 MHz. The tab flags the channels that will no longer be able to transmit. By default, the radio can transmit from 18 to 1000 MHz (except 108-136 MHz, always refused).
 - **“DMR address book” tab**: button to update the RadioID.net list (kept on the PC), search, country selection, then send to the radio, which shows the callsign and name of correspondents.
-- **Nextcloud backup** (File → Nextcloud backup), as in CAT Pilot: the backup folder, the open codeplug and the settings (without the password) are sent to your Nextcloud, or another WebDAV server, once a day and after each new backup. Only new files are sent, and nothing is deleted on the server.
 - **Full flash backup** (4 MB) and **restore**. By default, the calibration is preserved. Restore uses the memory map of the firmware in the radio (REFW or official Radtel), and it refuses a backup that comes from another firmware.
 - **Font with accents** (official firmware): 7 unused characters of the radio's font become é è ê à ç î É, for the firmware translated into French with accents. The old font is saved before writing, and the written font is read back. The **Accents in names** option then allows writing é è ê à ç î É in channel, zone, contact and group names.
 - **Firmware flash** to update the radio or go back to an earlier version. It directly accepts the official Radtel package (the “RT-4D Upgrade Vx_xx_xxxxxx.zip” or the .exe it contains): the firmware is extracted without running the Radtel tool, then flashed with the same procedure. A `.bin` file (REFW, F4JCF firmware…) is also accepted. The **firmware library** (`firmwares` folder of the backups) stores the available versions; each is identified by its SHA-256 fingerprint (known F4JCF versions) and checked before flashing (size of an F4JCF image, boot vectors). The window shows the date of the last full backup and the last firmware flashed, and each flash is recorded in `journal-firmware.txt`.
@@ -53,14 +54,14 @@ Screenshots use generic demo data. The interface is also available in Spanish: s
 
 From the repository's **Releases** page:
 
-- Windows: `RT4D-Programmer-Setup-x.y.z.exe` installs the program in your profile (no administrator rights), with a shortcut. You can also run `RT4D-Programmer.exe` directly. If SmartScreen shows a warning, click “More info” then “Run anyway”.
-- Linux: unzip `RT4D-Programmer-Linux.zip` then run `sh install.sh`. The program is copied to `~/.local/bin`, with its icon in the applications menu and on the desktop. You can also run `RT4D-Programmer-Linux` directly (make it executable): the icon and menu entry are then added on first launch. You may need to run once:
+- Windows: `RT4D-CPS-Editor-Setup-x.y.z.exe` installs the program in your profile (no administrator rights), with a shortcut. You can also run `RT4D-CPS-Editor.exe` directly. If SmartScreen shows a warning, click “More info” then “Run anyway”.
+- Linux: unzip `RT4D-CPS-Editor-Linux.zip` then run `sh install.sh`. The program is copied to `~/.local/bin`, with its icon in the applications menu and on the desktop. You can also run `RT4D-CPS-Editor-Linux` directly (make it executable): the icon and menu entry are then added on first launch. You may need to run once:
   ```
   sudo usermod -aG dialout $USER      # serial port access (log out and back in)
   sudo apt install libxcb-cursor0     # needed by the Qt interface on some distributions
   ```
 
-- macOS: unzip `RT4D-Programmer-macOS.zip` and move `RT4D-Programmer.app` to Applications. The app is not signed by Apple (only ad-hoc signed), so the first time use right-click → **Open** → Open, or run `xattr -cr RT4D-Programmer.app` once. Updates are not installed automatically on macOS: the Update menu opens the download page.
+- macOS: unzip `RT4D-CPS-Editor-macOS.zip` and move `RT4D-CPS-Editor.app` to Applications. The app is not signed by Apple (only ad-hoc signed), so the first time use right-click → **Open** → Open, or run `xattr -cr RT4D-CPS-Editor.app` once. Updates are not installed automatically on macOS: the Update menu opens the download page.
 
 The RT-4D's USB cable creates a COM port (Windows) or `/dev/ttyUSB0` / `/dev/ttyACM0` (Linux), or `/dev/cu.usbserial-*` / `/dev/cu.usbmodem*` (macOS).
 
@@ -113,7 +114,7 @@ The executables are built by GitHub Actions (`.github/workflows/build.yml`) on e
 
 ## License and third-party components
 
-RT4D Programmer is free software, released under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). It is a fork of F4JCF's program, whose copyright notice is kept in [NOTICE](NOTICE); modifications in this fork are also released under GPL v3. The program comes with **no warranty**.
+RT4D CPS Editor is free software, released under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). It is a fork of F4JCF's program, whose copyright notice is kept in [NOTICE](NOTICE); modifications in this fork are also released under GPL v3. The program comes with **no warranty**.
 
 | Component | Use | License |
 |---|---|---|

@@ -38,7 +38,7 @@ def _context():
 def latest_release(timeout: float = 8.0) -> Optional[dict]:
     """{'version': '0.4.0', 'page': url, 'download': url du zip de ce système} ou None."""
     req = urllib.request.Request(API_LATEST, headers={
-        "User-Agent": "RT4D-Programmer", "Accept": "application/vnd.github+json"})
+        "User-Agent": "RT4D-CPS-Editor", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, context=_context(), timeout=timeout) as r:
         data = json.loads(r.read().decode("utf-8"))
     tag = data.get("tag_name") or ""

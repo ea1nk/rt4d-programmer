@@ -1,4 +1,4 @@
-"""Fenêtre principale de RT4D Programmer."""
+"""Fenêtre principale de RT4D CPS Editor."""
 
 from __future__ import annotations
 from . import i18n
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QMenuBar, QProgressDialo
                                QPushButton, QTabWidget, QToolBar, QVBoxLayout, QWidget)
 
 from . import APP_NAME, __version__, csvio
+from .settings import app_settings
 from . import layout as L
 from . import addressbook as AB
 from . import firmware_pkg as FW
@@ -31,7 +32,7 @@ from .gui_tabs import (ChannelsTab, ContactsTab, DtmfTab, FreqLimitsTab, GroupsT
 from .protocol import Cancelled, RadioError
 
 HELP = tr("""
-<h3>RT4D Programmer — mode d'emploi rapide</h3>
+<h3>RT4D CPS Editor — mode d'emploi rapide</h3>
 <p><b>Ce logiciel programme le Radtel RT-4D</b> avec le <b>firmware officiel Radtel
 V3.18 ou plus récent</b> (testé avec les V3.22 et V3.25) ou avec le firmware communautaire
 <b>REFW</b> (beta 41 ou plus). Le format est détecté automatiquement.</p>
@@ -104,12 +105,6 @@ ou un simple texte (« 145,500 S20 » par ligne). L'aperçu montre ce qui sera a
 dans les emplacements libres à partir du numéro choisi, avec une zone si vous lui donnez un nom.
 Les fréquences déjà présentes sont sautées, et les canaux hors des bandes radioamateur sont mis en
 « RX seul ».</p>
-<h4>Sauvegarde Nextcloud</h4>
-<p><b>Fichier → Sauvegarde Nextcloud</b> : adresse de votre Nextcloud, utilisateur et
-<b>mot de passe d'application</b> (Nextcloud : Paramètres → Sécurité). Le dossier des
-sauvegardes (sauvegardes complètes, état de la radio avant chaque écriture, polices), le
-codeplug ouvert et les réglages sont envoyés une fois par jour et après chaque nouvelle
-sauvegarde. Seuls les nouveaux fichiers partent ; rien n'est effacé sur le serveur.</p>
 <h4>Linux</h4>
 <p>Si le port est refusé : <code>sudo usermod -aG dialout $USER</code>, puis fermez et rouvrez la session.</p>
 """)
@@ -484,7 +479,6 @@ class AddressBookTab(QWidget):
     """Onglet « Carnet adresse DMR » : base RadioID.net gardée sur le PC, choix des pays, envoi."""
 
     PRESETS = {
-        N_("France seulement"): {"France"},
         N_("France et pays voisins"): {"France", "Italy", "Monaco", "Switzerland", "Belgium",
                                        "Spain", "Germany", "Luxembourg", "Andorra"},
     }
@@ -573,7 +567,7 @@ class AddressBookTab(QWidget):
                 self.update_summary()
 
     def _saved_countries(self):
-        val = self.main.settings.value("ab_countries", "France")
+        val = self.main.settings.value("ab_countries", "")      # no country preselected
         return set(v for v in str(val).split("|") if v)
 
     def _load(self, entries, label):
@@ -716,7 +710,7 @@ class UpdateMenuBar(QMenuBar):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.settings = QSettings("F4JCF", "RT4D-Programmer")
+        self.settings = app_settings()
         self.setMenuBar(UpdateMenuBar(self))
         self.cp = Codeplug()
         self.path: str | None = None
@@ -827,7 +821,6 @@ class MainWindow(QMainWindow):
         self._act(m, tr("Importer un codeplug d'ancien firmware (V3.17 ou plus ancien)…"),
                   self.import_legacy)
         m.addSeparator()
-        self._act(m, tr("Sauvegarde Nextcloud…"), self.backup_dialog)
         self._act(m, tr("Ouvrir le dossier des sauvegardes"), self.open_backup_dir)
         m.addSeparator()
         self._act(m, tr("Quitter"), self.close, tr("Ctrl+Q"))
@@ -894,7 +887,7 @@ class MainWindow(QMainWindow):
     def linux_shortcut(self):
         linux_desktop.install(desktop_shortcut=True)
         QMessageBox.information(
-            self, tr("Icône"), tr("L'icône RT4D Programmer a été ajoutée sur le bureau et dans le menu "
+            self, tr("Icône"), tr("L'icône RT4D CPS Editor a été ajoutée sur le bureau et dans le menu "
             "des applications.\n\nSur certains bureaux (GNOME), faites un clic droit sur l'icône "
             "puis « Autoriser le lancement » la première fois."))
 
@@ -1244,9 +1237,6 @@ class MainWindow(QMainWindow):
             if os.path.normcase(os.path.abspath(path)).startswith(
                     os.path.normcase(os.path.abspath(self.backup_dir())) + os.sep):
                 self.backup.after_backup()
-            elif self.backup.configured():
-                self.log(tr("Sauvegarde Nextcloud : ce fichier n'est pas dans le dossier des sauvegardes, "
-                         "il ne sera pas envoyé."))
 
     def restore_full(self):
         port = self.port_name()
@@ -1434,7 +1424,7 @@ class MainWindow(QMainWindow):
             notes = notes[:900] + "…"
         box = QMessageBox(self)
         box.setWindowTitle(tr("Mise à jour disponible"))
-        box.setText(tr('<b>RT4D Programmer {0}</b> est disponible (vous avez la {1}).').format(info['version'], __version__))
+        box.setText(tr('<b>RT4D CPS Editor {0}</b> est disponible (vous avez la {1}).').format(info['version'], __version__))
         box.setInformativeText((notes + "\n\n" if notes else "") +
                                (tr("Le logiciel sera fermé, mis à jour puis relancé automatiquement.")
                                 if updater.can_self_update() and info.get("url") else
@@ -1454,7 +1444,7 @@ class MainWindow(QMainWindow):
             return
         if not self.confirm_discard():
             return
-        self._upd_dialog = QProgressDialog(tr('Téléchargement de RT4D Programmer {0}…').format(info['version']),
+        self._upd_dialog = QProgressDialog(tr('Téléchargement de RT4D CPS Editor {0}…').format(info['version']),
                                            tr("Annuler"), 0, 100, self)
         self._upd_dialog.setWindowTitle(tr("Mise à jour"))
         self._upd_dialog.setWindowModality(Qt.WindowModal)
@@ -1485,13 +1475,8 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr("Mise à jour"), tr("L'installation n'a pas pu démarrer.\n\n{0}").format(e))
             return
         self.dirty = False
-        self.log(tr("Mise à jour : redémarrage de RT4D Programmer…"))
+        self.log(tr("Mise à jour : redémarrage de RT4D CPS Editor…"))
         QApplication.quit()
-
-    # -- sauvegarde Nextcloud --
-    def backup_dialog(self):
-        from .backup_dialog import BackupDialog
-        BackupDialog(self).exec()
 
     def open_backup_dir(self):
         d = self.backup_dir()
@@ -1523,7 +1508,7 @@ class MainWindow(QMainWindow):
 def main():
     if "--installer-menu" in sys.argv:          # utilisé par install.sh (Linux)
         linux_desktop.install(desktop_shortcut="--bureau" in sys.argv)
-        print(tr("RT4D Programmer : icône et entrée de menu installées."))
+        print(tr("RT4D CPS Editor : icône et entrée de menu installées."))
         return
     if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
         linux_desktop.install()                   # icône + menu des applications

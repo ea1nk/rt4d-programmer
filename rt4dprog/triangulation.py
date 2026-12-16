@@ -62,7 +62,7 @@ class TileLoader(QObject):
         try:
             from .updater import _urlopen
             req = urllib.request.Request(TILE_URL.format(z=z, x=x, y=y), headers={
-                "User-Agent": "RT4D-Programmer/%s (+https://github.com/ea1nk/rt4d-programmer)" % __version__})
+                "User-Agent": "RT4D-CPS-Editor/%s (+https://github.com/ea1nk/rt4d-programmer)" % __version__})
             with _urlopen(req, 10) as r:
                 data = r.read()
             p = self.path(z, x, y)
@@ -178,7 +178,7 @@ class TriangulationDialog(QDialog):
         self.setWindowTitle(tr("Triangulation SATER"))
         self.resize(1100, 640)
         self.settings = settings
-        cache = cache_dir or os.path.join(os.path.expanduser("~"), ".cache", "rt4d-programmer", "tuiles")
+        cache = cache_dir or os.path.join(os.path.expanduser("~"), ".cache", "rt4d-cps-editor", "tuiles")
         self.tiles = TileLoader(cache)
 
         self.table = QTableWidget(6, len(COLS))

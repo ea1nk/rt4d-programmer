@@ -1,7 +1,7 @@
 """Vérification et installation des mises à jour depuis les « Releases » GitHub.
 
 Même fonctionnement que CAT Pilot : chaque version publiée porte le fichier
-RT4D-Programmer.exe (Windows) ou RT4D-Programmer-Linux (Linux). Le logiciel
+RT4D-CPS-Editor.exe (Windows) ou RT4D-CPS-Editor-Linux (Linux). Le logiciel
 compare son numéro de version à la dernière publication, télécharge le nouvel
 exécutable, vérifie son empreinte SHA-256, puis un petit script remplace
 l'ancien fichier une fois le logiciel fermé et le relance.
@@ -28,8 +28,8 @@ from . import __version__
 REPO = "ea1nk/rt4d-programmer"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
-ASSET = "RT4D-Programmer.exe" if sys.platform == "win32" else "RT4D-Programmer-Linux"
-HEADERS = {"User-Agent": 'RT4D-Programmer/{0}'.format(__version__), "Accept": "application/vnd.github+json"}
+ASSET = "RT4D-CPS-Editor.exe" if sys.platform == "win32" else "RT4D-CPS-Editor-Linux"
+HEADERS = {"User-Agent": 'RT4D-CPS-Editor/{0}'.format(__version__), "Accept": "application/vnd.github+json"}
 
 
 def _ssl_context():
@@ -144,7 +144,7 @@ class Updater(QObject):
 
     def _download_once(self, info):
         ext = ".exe" if sys.platform == "win32" else ""
-        dest = os.path.join(tempfile.gettempdir(), f"RT4D-Programmer_{info['version']}{ext}")
+        dest = os.path.join(tempfile.gettempdir(), f"RT4D-CPS-Editor_{info['version']}{ext}")
         req = urllib.request.Request(info["url"], headers={"User-Agent": HEADERS["User-Agent"]})
         h = hashlib.sha256()
         with _urlopen(req, 60) as r, open(dest, "wb") as f:

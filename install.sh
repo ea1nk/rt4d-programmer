@@ -1,15 +1,15 @@
 #!/bin/sh
-# Installation de RT4D Programmer pour l'utilisateur courant (sans droits administrateur).
+# Installation de RT4D CPS Editor pour l'utilisateur courant (sans droits administrateur).
 # Usage : sh install.sh
 set -e
 cd "$(dirname "$0")"
 DEST="$HOME/.local/bin"
 mkdir -p "$DEST"
-cp RT4D-Programmer "$DEST/RT4D-Programmer"
-chmod +x "$DEST/RT4D-Programmer"
-"$DEST/RT4D-Programmer" --installer-menu --bureau
+cp RT4D-CPS-Editor "$DEST/RT4D-CPS-Editor"
+chmod +x "$DEST/RT4D-CPS-Editor"
+"$DEST/RT4D-CPS-Editor" --installer-menu --bureau
 echo
-echo "RT4D Programmer est installé dans $DEST."
+echo "RT4D CPS Editor est installé dans $DEST."
 echo "Lancez-le depuis le menu des applications ou l'icône du bureau."
 if ! id -nG "$USER" | grep -qw -e dialout -e uucp; then
   echo
