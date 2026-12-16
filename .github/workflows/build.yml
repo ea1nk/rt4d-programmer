@@ -33,9 +33,6 @@ jobs:
           - os: ubuntu-22.04
             name: RT4D-CPS-Editor-Linux
             exe: RT4D-CPS-Editor
-          - os: macos-latest
-            name: RT4D-CPS-Editor-macOS
-            exe: RT4D-CPS-Editor.app
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -173,6 +170,147 @@ jobs:
           name: ${{ matrix.name }}
           path: rel/*
 
+  # macOS en un job aparte: los runners arm64 de GitHub a veces tardan horas en llegar y no deben
+  # bloquear la publicación de Windows y Linux. El zip se añade a la release cuando termina.
+  build-macos:
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install -r requirements.txt pyinstaller
+      - name: Dépôts apt de secours (le miroir Azure des serveurs GitHub tombe parfois)
+        if: runner.os == 'Linux'
+        run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+          if ! getent hosts azure.archive.ubuntu.com >/dev/null; then
+            sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|http://archive.ubuntu.com/ubuntu/|' /etc/apt/sources.list
+            sudo find /etc/apt/sources.list.d -name '*.sources' -exec sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|http://archive.ubuntu.com/ubuntu/|' {} +
+            echo "Miroir Azure injoignable : archive.ubuntu.com utilisé"
+          fi
+      - name: Bibliothèques Linux embarquées (xcb-cursor, absente de Linux Mint)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxcb-cursor0
+          echo "EXTRA_BIN=--add-binary /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0:." >> "$GITHUB_ENV"
+      - name: Compilation PyInstaller
+        if: runner.os != 'macOS'
+        shell: bash
+        run: >
+          pyinstaller --noconfirm --onefile --windowed
+          --name RT4D-CPS-Editor
+          --icon icon.ico
+          --add-data "icon.png:."
+          --add-data "rt4dprog/lang:rt4dprog/lang"
+          $EXTRA_BIN
+          --collect-submodules serial.tools
+          --collect-data certifi
+          main.py
+      - name: Compilation PyInstaller (macOS, application .app)
+        if: runner.os == 'macOS'
+        run: |
+          # icône .icns à partir de icon.png
+          mkdir icon.iconset
+          for s in 16 32 128 256 512; do
+            sips -z $s $s icon.png --out icon.iconset/icon_${s}x${s}.png > /dev/null
+            sips -z $((s*2)) $((s*2)) icon.png --out icon.iconset/icon_${s}x${s}@2x.png > /dev/null
+          done
+          iconutil -c icns icon.iconset -o icon.icns
+          pyinstaller --noconfirm --onedir --windowed \
+            --name RT4D-CPS-Editor \
+            --icon icon.icns \
+            --osx-bundle-identifier io.github.ea1nk.rt4d-cps-editor \
+            --add-data "icon.png:." \
+            --add-data "rt4dprog/lang:rt4dprog/lang" \
+            --collect-submodules serial.tools \
+            --collect-data certifi \
+            main.py
+          # signature ad hoc (obligatoire sur Apple Silicon ; pas de certificat Apple Developer)
+          codesign --force --deep -s - dist/RT4D-CPS-Editor.app
+          codesign --verify --deep --strict dist/RT4D-CPS-Editor.app
+      - name: Fichiers de langue présents dans l'application (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          n=$(find dist/RT4D-CPS-Editor.app -path '*rt4dprog/lang/*.json' | wc -l)
+          echo "$n fichiers de langue"
+          [ "$n" -ge 5 ] || { echo "Fichiers de langue manquants dans le paquet"; exit 1; }
+      - name: Test de démarrage macOS
+        if: runner.os == 'macOS'
+        run: |
+          python - <<'PY'
+          import os, subprocess, sys
+          env = dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=os.environ.get("RUNNER_TEMP", "/tmp"))
+          p = subprocess.Popen(["dist/RT4D-CPS-Editor.app/Contents/MacOS/RT4D-CPS-Editor"], env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          try:
+              out, _ = p.communicate(timeout=15)
+          except subprocess.TimeoutExpired:       # toujours en marche : l'interface a démarré
+              p.kill()
+              print("Démarrage correct")
+              sys.exit(0)
+          print(out)
+          print("Le logiciel s'est arrêté (code %s)" % p.returncode)
+          sys.exit(1)
+          PY
+      - name: Fichiers de langue présents dans l'exécutable (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          n=$(grep -a -o 'rt4dprog/lang/[a-z]*\.json' dist/RT4D-CPS-Editor | sort -u | wc -l)
+          echo "$n fichiers de langue"
+          [ "$n" -ge 5 ] || { echo "Fichiers de langue manquants dans le paquet"; exit 1; }
+      - name: Test de démarrage Linux (sans libxcb-cursor0 installée, comme sur Linux Mint)
+        if: runner.os == 'Linux'
+        run: |
+          # bibliothèques présentes sur tout bureau Linux, absentes du serveur de compilation
+          sudo apt-get install -y -qq xvfb libegl1 libgl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libfontconfig1 libdbus-1-3
+          sudo apt-get remove -y -qq libxcb-cursor0
+          set +e
+          HOME=$(mktemp -d) timeout 15 xvfb-run -a dist/RT4D-CPS-Editor > start.log 2>&1
+          code=$?
+          cat start.log
+          # 124 = toujours en marche au bout de 15 s : l'interface a démarré
+          [ "$code" = "124" ] || { echo "Le logiciel ne démarre pas (code $code)"; exit 1; }
+      - name: Installateur Windows (Inno Setup)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path rt4dprog/__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DMyVersion=$v" installer.iss
+      - name: Paquet
+        shell: bash
+        run: |
+          mkdir out rel
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            ditto -c -k --keepParent "dist/RT4D-CPS-Editor.app" "rel/RT4D-CPS-Editor-macOS.zip"
+            ls -l rel
+            exit 0
+          fi
+          cp "dist/RT4D-CPS-Editor.app" out/
+          cp README.md LICENSE NOTICE out/
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp dist/RT4D-CPS-Editor.exe rel/RT4D-CPS-Editor.exe
+            cp dist/RT4D-CPS-Editor-Setup-*.exe rel/
+            (cd out && 7z a "../rel/RT4D-CPS-Editor-macOS.zip" . > /dev/null)
+          else
+            chmod +x "out/RT4D-CPS-Editor.app"
+            cp install.sh icon.png out/
+            chmod +x out/install.sh
+            cp out/RT4D-CPS-Editor rel/RT4D-CPS-Editor-Linux
+            (cd out && zip -r "../rel/RT4D-CPS-Editor-macOS.zip" .)
+          fi
+          ls -l rel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RT4D-CPS-Editor-macOS
+          path: rel/*
+
   release:
     # Publication automatique : à chaque envoi sur main, si la version indiquée dans
     # rt4dprog/__init__.py n'a pas encore de release, le tag vX.Y.Z et la release
@@ -212,13 +350,13 @@ jobs:
             echo "### Downloads"
             echo "- **Windows**: install with \`RT4D-CPS-Editor-Setup\`, or run \`RT4D-CPS-Editor.exe\` directly."
             echo "- **Linux**: \`RT4D-CPS-Editor-Linux\` (make it executable)."
-            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (not signed by Apple: right-click → Open the first time)."
+            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (not signed by Apple: right-click → Open the first time; attached when its build finishes, it may appear a bit later)."
             echo "- Installed versions offer the update automatically (Update menu)."
             echo
             echo "### Descargas"
             echo "- **Windows**: instale con \`RT4D-CPS-Editor-Setup\`, o ejecute \`RT4D-CPS-Editor.exe\` directamente."
             echo "- **Linux**: \`RT4D-CPS-Editor-Linux\` (hágalo ejecutable)."
-            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (sin firma de Apple: clic derecho → Abrir la primera vez)."
+            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (sin firma de Apple: clic derecho → Abrir la primera vez; se adjunta al terminar su compilación, puede aparecer algo más tarde)."
             echo "- Las versiones ya instaladas ofrecen la actualización automáticamente (menú Actualización)."
           } > notes.md
           cat notes.md
@@ -226,6 +364,7 @@ jobs:
         if: steps.v.outputs.publish == 'yes'
         with:
           path: dl
+          pattern: RT4D-CPS-Editor-*
       - uses: softprops/action-gh-release@v2
         if: steps.v.outputs.publish == 'yes'
         with:
@@ -234,3 +373,24 @@ jobs:
           name: RT4D CPS Editor ${{ steps.v.outputs.tag }}
           files: dl/*/*
           body_path: notes.md
+
+  release-macos:
+    if: github.event_name == 'push'
+    needs: [release, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: RT4D-CPS-Editor-macOS
+          path: dl
+      - name: Adjuntar el zip de macOS / Attach the macOS zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v$(sed -n 's/^__version__ = "\(.*\)"/\1/p' rt4dprog/__init__.py)"
+          fi
+          gh release upload "$TAG" dl/* --clobber --repo "$GITHUB_REPOSITORY"
