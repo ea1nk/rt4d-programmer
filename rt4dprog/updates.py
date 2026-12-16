@@ -9,7 +9,7 @@ import sys
 import urllib.request
 from typing import Optional
 
-REPO = "F4JCF/rt4d-programmer"
+REPO = "ea1nk/rt4d-programmer"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
 
@@ -44,7 +44,8 @@ def latest_release(timeout: float = 8.0) -> Optional[dict]:
     tag = data.get("tag_name") or ""
     if not tag:
         return None
-    want = "Windows" if sys.platform.startswith("win") else "Linux"
+    want = ("Windows" if sys.platform.startswith("win")
+            else "macOS" if sys.platform == "darwin" else "Linux")
     download = next((a.get("browser_download_url") for a in data.get("assets", [])
                      if want in a.get("name", "")), None)
     return {"version": tag.lstrip("vV"), "page": data.get("html_url") or RELEASES_PAGE,

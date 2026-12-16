@@ -17,7 +17,7 @@ Régions écrites par le CPS officiel, dans cet ordre :
 """
 
 from __future__ import annotations
-from .i18n import N_, tr
+from .i18n import N_, tr, tr_en
 
 import struct
 from typing import Optional
@@ -93,55 +93,55 @@ GL_SIZE, GL_MAX, GL_IDS = 80, 250, 32
 # Touches programmables (bloc VFO, réglages n°2 à 0x1C060) — d'après le CPS officiel
 A_CFG2 = A_VFO + 0x60
 KEY_SLOTS = [                       # (décalage dans A_CFG2, libellé)
-    (31, tr("Touche latérale 1 — appui court")),
-    (32, tr("Touche latérale 1 — appui long")),
-    (33, tr("Touche latérale 2 — appui court")),
-    (34, tr("Touche latérale 2 — appui long")),
-    (35, tr("Touche alarme — appui court")),
-    (36, tr("Touche alarme — appui long")),
-] + [(37 + i, tr('Touche {0} — appui long').format(i)) for i in range(10)]
+    (31, tr_en("Touche latérale 1 — appui court")),
+    (32, tr_en("Touche latérale 1 — appui long")),
+    (33, tr_en("Touche latérale 2 — appui court")),
+    (34, tr_en("Touche latérale 2 — appui long")),
+    (35, tr_en("Touche alarme — appui court")),
+    (36, tr_en("Touche alarme — appui long")),
+] + [(37 + i, tr_en('Touche {0} — appui long').format(i)) for i in range(10)]
 
 KEY_FUNCTIONS = [
-    tr("Aucune fonction"), tr("Écoute analogique (monitor)"), tr("Puissance haute/basse"),
-    tr("Double veille"), tr("Priorité émission"), tr("Balayage (scan)"), tr("Rétroéclairage marche/arrêt"),
-    tr("Bip de fin d'émission (analogique)"), tr("Radio FM"), tr("Talkaround (sans relais)"),
-    tr("Alarme d'urgence"), tr("Mesure de fréquence (fréquencemètre)"), tr("Recherche du sous-ton CTCSS/DCS reçu"),
-    tr("Envoi d'un ton (tone)"), tr("Interrogation d'état"), tr("Menu F4JCF (firmware F4JCF ; sinon DMR : écoute à distance)"),
-    tr("Balise F4JCF (firmware F4JCF ; sinon DMR : neutralisation à distance)"), tr("Spectre F4JCF (firmware F4JCF ; sinon DMR : destruction à distance)"),
-    tr("Veille canaux (firmware F4JCF ; sinon DMR : réactivation à distance)"), tr("Infos terrain (firmware F4JCF ; sinon DMR : détection en ligne)"), tr("Affichage de l'appelé"),
-    tr("Bascule AM/FM (réception)"), tr("Spectre analogique"), tr("Niveau de squelch"),
-    tr("Pas de fréquence"), tr("Bascule analogique/DMR"), tr("Mode SATER (firmware F4JCF ; sinon canal météo NOAA)"),
-    tr("Enregistrer le canal"), tr("Nouveau SMS"), tr("Menu SMS"), tr("Luminosité de l'écran"),
-    tr("VOX analogique"), tr("Choix de la zone"), tr("Mode promiscuité (DMR)"),
-    tr("Double slot marche/arrêt"), tr("Changement de slot"), tr("Changement de code couleur"),
-    tr("Chiffrement DMR marche/arrêt"), tr("Choix du groupe RX"), tr("Aller aux contacts"),
-    tr("Choix DTMF"),
+    tr_en("Aucune fonction"), tr_en("Écoute analogique (monitor)"), tr_en("Puissance haute/basse"),
+    tr_en("Double veille"), tr_en("Priorité émission"), tr_en("Balayage (scan)"), tr_en("Rétroéclairage marche/arrêt"),
+    tr_en("Bip de fin d'émission (analogique)"), tr_en("Radio FM"), tr_en("Talkaround (sans relais)"),
+    tr_en("Alarme d'urgence"), tr_en("Mesure de fréquence (fréquencemètre)"), tr_en("Recherche du sous-ton CTCSS/DCS reçu"),
+    tr_en("Envoi d'un ton (tone)"), tr_en("Interrogation d'état"), tr_en("Menu F4JCF (firmware F4JCF ; sinon DMR : écoute à distance)"),
+    tr_en("Balise F4JCF (firmware F4JCF ; sinon DMR : neutralisation à distance)"), tr_en("Spectre F4JCF (firmware F4JCF ; sinon DMR : destruction à distance)"),
+    tr_en("Veille canaux (firmware F4JCF ; sinon DMR : réactivation à distance)"), tr_en("Infos terrain (firmware F4JCF ; sinon DMR : détection en ligne)"), tr_en("Affichage de l'appelé"),
+    tr_en("Bascule AM/FM (réception)"), tr_en("Spectre analogique"), tr_en("Niveau de squelch"),
+    tr_en("Pas de fréquence"), tr_en("Bascule analogique/DMR"), tr_en("Mode SATER (firmware F4JCF ; sinon canal météo NOAA)"),
+    tr_en("Enregistrer le canal"), tr_en("Nouveau SMS"), tr_en("Menu SMS"), tr_en("Luminosité de l'écran"),
+    tr_en("VOX analogique"), tr_en("Choix de la zone"), tr_en("Mode promiscuité (DMR)"),
+    tr_en("Double slot marche/arrêt"), tr_en("Changement de slot"), tr_en("Changement de code couleur"),
+    tr_en("Chiffrement DMR marche/arrêt"), tr_en("Choix du groupe RX"), tr_en("Aller aux contacts"),
+    tr_en("Choix DTMF"),
 ]
 
 # Réglages « Menu démarrage » : (clé, zone, décalage, taille, choix ou (min, max), libellé, groupe)
-_TIMER = [tr("Arrêt")] + [f"{(i * 5) if i <= 3 else (i - 2) * 15} s" for i in range(1, 43)]
-_ONOFF = [tr("Non"), tr("Oui")]
+_TIMER = [tr_en("Arrêt")] + [f"{(i * 5) if i <= 3 else (i - 2) * 15} s" for i in range(1, 43)]
+_ONOFF = [tr_en("Non"), tr_en("Oui")]
 STARTUP_FIELDS = [
-    ("logo", "cfg", 16, 1, _ONOFF, tr("Logo au démarrage"), N_("Allumage")),
-    ("tone", "cfg", 19, 1, _ONOFF, tr("Bip au démarrage"), N_("Allumage")),
-    ("text", "cfg", 20, 1, _ONOFF, tr("Afficher le message d'accueil"), N_("Allumage")),
-    ("line", "cfg", 23, 2, (0, 7), tr("Ligne du message (0 = en haut)"), N_("Allumage")),
-    ("col", "cfg", 25, 2, (0, 127), tr("Colonne du message (en pixels)"), N_("Allumage")),
-    ("work_a", "cfg2", 20, 1, [tr("Fréquence (VFO)"), tr("Canal"), tr("Zone")], tr("Mode de travail voie A"), N_("Au démarrage")),
-    ("work_b", "cfg2", 21, 1, [tr("Fréquence (VFO)"), tr("Canal"), tr("Zone")], tr("Mode de travail voie B"), N_("Au démarrage")),
-    ("zone_a", "cfg2", 24, 1, "zones", tr("Zone de la voie A"), N_("Au démarrage")),
-    ("zone_b", "cfg2", 25, 1, "zones", tr("Zone de la voie B"), N_("Au démarrage")),
-    ("disp_a", "cfg2", 22, 1, [tr("Numéro de canal"), tr("Fréquence"), tr("Nom")], tr("Affichage voie A"), N_("Affichage")),
-    ("disp_b", "cfg2", 23, 1, [tr("Numéro de canal"), tr("Fréquence"), tr("Nom")], tr("Affichage voie B"), N_("Affichage")),
-    ("digits", "cfg", 234, 1, [tr("6 chiffres"), tr("8 chiffres")], tr("Chiffres de la fréquence"), N_("Affichage")),
-    ("light", "cfg", 97, 1, ["0", "1", "2", "3", "4"], tr("Luminosité de l'écran"), N_("Affichage")),
-    ("light_t", "cfg", 98, 1, _TIMER, tr("Extinction du rétroéclairage"), N_("Affichage")),
-    ("contrast", "cfg", 233, 1, (0, 10), tr("Contraste"), N_("Affichage")),
-    ("menu_t", "cfg", 101, 1, _TIMER, tr("Sortie automatique des menus"), N_("Affichage")),
-    ("grp_disp", "cfg", 404, 1, [tr("Ville de l'appelant"), tr("ID de l'appelant")], tr("Appel de groupe : afficher"), N_("Affichage")),
-    ("voice", "cfg", 92, 1, _ONOFF, tr("Annonces vocales"), N_("Sons et voyants")),
-    ("beep", "cfg", 93, 1, _ONOFF, tr("Bip des touches"), N_("Sons et voyants")),
-    ("carrier", "cfg", 852, 1, _ONOFF, tr("Voyant de porteuse"), N_("Sons et voyants")),
+    ("logo", "cfg", 16, 1, _ONOFF, tr_en("Logo au démarrage"), N_("Allumage")),
+    ("tone", "cfg", 19, 1, _ONOFF, tr_en("Bip au démarrage"), N_("Allumage")),
+    ("text", "cfg", 20, 1, _ONOFF, tr_en("Afficher le message d'accueil"), N_("Allumage")),
+    ("line", "cfg", 23, 2, (0, 7), tr_en("Ligne du message (0 = en haut)"), N_("Allumage")),
+    ("col", "cfg", 25, 2, (0, 127), tr_en("Colonne du message (en pixels)"), N_("Allumage")),
+    ("work_a", "cfg2", 20, 1, [tr_en("Fréquence (VFO)"), tr_en("Canal"), tr_en("Zone")], tr_en("Mode de travail voie A"), N_("Au démarrage")),
+    ("work_b", "cfg2", 21, 1, [tr_en("Fréquence (VFO)"), tr_en("Canal"), tr_en("Zone")], tr_en("Mode de travail voie B"), N_("Au démarrage")),
+    ("zone_a", "cfg2", 24, 1, "zones", tr_en("Zone de la voie A"), N_("Au démarrage")),
+    ("zone_b", "cfg2", 25, 1, "zones", tr_en("Zone de la voie B"), N_("Au démarrage")),
+    ("disp_a", "cfg2", 22, 1, [tr_en("Numéro de canal"), tr_en("Fréquence"), tr_en("Nom")], tr_en("Affichage voie A"), N_("Affichage")),
+    ("disp_b", "cfg2", 23, 1, [tr_en("Numéro de canal"), tr_en("Fréquence"), tr_en("Nom")], tr_en("Affichage voie B"), N_("Affichage")),
+    ("digits", "cfg", 234, 1, [tr_en("6 chiffres"), tr_en("8 chiffres")], tr_en("Chiffres de la fréquence"), N_("Affichage")),
+    ("light", "cfg", 97, 1, ["0", "1", "2", "3", "4"], tr_en("Luminosité de l'écran"), N_("Affichage")),
+    ("light_t", "cfg", 98, 1, _TIMER, tr_en("Extinction du rétroéclairage"), N_("Affichage")),
+    ("contrast", "cfg", 233, 1, (0, 10), tr_en("Contraste"), N_("Affichage")),
+    ("menu_t", "cfg", 101, 1, _TIMER, tr_en("Sortie automatique des menus"), N_("Affichage")),
+    ("grp_disp", "cfg", 404, 1, [tr_en("Ville de l'appelant"), tr_en("ID de l'appelant")], tr_en("Appel de groupe : afficher"), N_("Affichage")),
+    ("voice", "cfg", 92, 1, _ONOFF, tr_en("Annonces vocales"), N_("Sons et voyants")),
+    ("beep", "cfg", 93, 1, _ONOFF, tr_en("Bip des touches"), N_("Sons et voyants")),
+    ("carrier", "cfg", 852, 1, _ONOFF, tr_en("Voyant de porteuse"), N_("Sons et voyants")),
 ]
 
 # Limites de fréquences (réglages 0x2000, octets 142-161 ; lues par le firmware V3.25 en RAM 0x20002A49).

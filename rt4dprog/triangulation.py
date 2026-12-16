@@ -62,7 +62,7 @@ class TileLoader(QObject):
         try:
             from .updater import _urlopen
             req = urllib.request.Request(TILE_URL.format(z=z, x=x, y=y), headers={
-                "User-Agent": "RT4D-Programmer/%s (+https://github.com/F4JCF/rt4d-programmer)" % __version__})
+                "User-Agent": "RT4D-Programmer/%s (+https://github.com/ea1nk/rt4d-programmer)" % __version__})
             with _urlopen(req, 10) as r:
                 data = r.read()
             p = self.path(z, x, y)

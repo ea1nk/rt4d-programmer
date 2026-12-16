@@ -1,7 +1,7 @@
 """Onglets d'édition : canaux, contacts, groupes RX, zones, réglages."""
 
 from __future__ import annotations
-from .i18n import N_, tr
+from .i18n import N_, tr, tr_en
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QStyledItemDelegate, QCheckBox, QComboBox, QDoubleSpinBox,
@@ -939,13 +939,13 @@ class StartupTab(BaseTab):
         # message d'accueil (texte, 32 caractères)
         for _, _, _, _, _, _, group in S.STARTUP_FIELDS:
             if group not in forms:
-                box = QGroupBox(tr(group))
+                box = QGroupBox(tr_en(group))        # the radio's own menus: English
                 forms[group] = QFormLayout(box)
                 (left if group in (N_("Allumage"), N_("Au démarrage")) else right).addWidget(box)
                 self.boxes.append(box)
         self.e_msg = QLineEdit(maxLength=32)
         self.e_msg.editingFinished.connect(self.save_msg)
-        forms[N_("Allumage")].addRow(tr("Message d'accueil"), self.e_msg)
+        forms[N_("Allumage")].addRow(tr_en("Message d'accueil"), self.e_msg)
         for key, _, _, _, choices, label, group in S.STARTUP_FIELDS:
             if isinstance(choices, tuple):
                 w = QSpinBox(minimum=choices[0], maximum=choices[1])
@@ -1170,7 +1170,7 @@ class RadioMenuTab(BaseTab):
         self.boxes = []
         forms = {}
         for menu in (N_("Réglages"), N_("Analogique"), N_("Numérique")):          # clés = menus du poste
-            box = QGroupBox(tr('Menu {0}').format(tr(menu)))
+            box = QGroupBox(tr('Menu {0}').format(tr_en(menu)))      # the radio's menus are shown in English
             forms[menu] = QFormLayout(box)
             col = QVBoxLayout()
             col.addWidget(box)
@@ -1180,12 +1180,11 @@ class RadioMenuTab(BaseTab):
         for menu, num, label, zone, off, choices in self.fields:
             w = QComboBox()
             w.setMaxVisibleItems(20)
-            w.addItems([tr(c) for c in choices])        # libellés du poste traduits (indices inchangés)
-            w.setToolTip(tr('Menu {0}, entrée n°{1} — octet {2} des réglages{3}').format(tr(menu), num, off, '' if zone == 'cfg' else ' n°2')
-                         + ("\n" + tr("Libellé du poste : {0}").format(label) if tr(label) != label else ""))
+            w.addItems([tr_en(c) for c in choices])     # the radio's own labels, in English (indices unchanged)
+            w.setToolTip(tr('Menu {0}, entrée n°{1} — octet {2} des réglages{3}').format(tr_en(menu), num, off, '' if zone == 'cfg' else ' n°2'))
             w.currentIndexChanged.connect(self.save)
             self.widgets[(zone, off)] = w
-            forms[menu].addRow(f"{num:02d}  {tr(label)}", w)
+            forms[menu].addRow(f"{num:02d}  {tr_en(label)}", w)
 
     def refresh(self):
         if not self.cp:

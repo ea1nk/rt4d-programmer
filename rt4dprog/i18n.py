@@ -92,4 +92,20 @@ def tr(text: str) -> str:
     return _strings.get(text, text)
 
 
+_en: dict[str, str] | None = None
+
+
+def tr_en(text: str) -> str:
+    """English text of a source string, whatever the interface language.
+    Used for the radio's own menus: English is the firmware's default language."""
+    global _en
+    if _en is None:
+        try:
+            with open(os.path.join(LANG_DIR, "en.json"), encoding="utf-8") as f:
+                _en = json.load(f).get("strings", {})
+        except (OSError, ValueError):
+            _en = {}
+    return _en.get(text, text)
+
+
 load()

@@ -49,3 +49,33 @@ def test_switch_and_fallback():
         assert i18n.tr("Ouvrir…") == "Ouvrir…"
     finally:
         i18n.load("fr")
+
+
+def test_radio_menus_are_always_english():
+    """The radio's own menus use English (the firmware's default language) whatever the UI language."""
+    from rt4dprog.radio_menu import RADIO_FIELDS
+    try:
+        for code in ("fr", "es", "de"):
+            i18n.load(code)
+            for menu, _num, label, _zone, _off, choices in RADIO_FIELDS:
+                assert i18n.tr_en(menu) in ("Settings", "Analog", "Digital")
+                assert i18n.tr_en(label) == _load("en")["strings"].get(label, label)
+    finally:
+        i18n.load("fr")
+    assert i18n.tr_en("Éclairage") == "Backlight"
+
+
+def test_key_and_startup_menus_are_always_english():
+    """Key functions and startup-menu fields mirror the radio's menus: English whatever the UI language."""
+    import importlib
+    from rt4dprog import stock
+    try:
+        for code in ("fr", "es", "de"):
+            i18n.load(code)
+            importlib.reload(stock)
+            assert stock.KEY_FUNCTIONS[0] == "No function"
+            assert stock.KEY_SLOTS[0][1] == "Side key 1 — short press"
+            assert stock.STARTUP_FIELDS[0][5] == "Logo at startup"
+    finally:
+        i18n.load("fr")
+        importlib.reload(stock)

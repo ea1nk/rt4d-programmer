@@ -9,8 +9,8 @@
 AppId={{1D20C6F8-0CE7-4440-915E-37ECD35C09B7}
 AppName=RT4D Programmer
 AppVersion={#MyVersion}
-AppPublisher=F4JCF
-AppPublisherURL=https://github.com/F4JCF/rt4d-programmer
+AppPublisher=EA1NK - Shawn (fork of F4JCF/rt4d-programmer)
+AppPublisherURL=https://github.com/ea1nk/rt4d-programmer
 DefaultDirName={localappdata}\Programs\RT4D-Programmer
 DefaultGroupName=RT4D Programmer
 PrivilegesRequired=lowest

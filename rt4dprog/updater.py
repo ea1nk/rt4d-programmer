@@ -25,7 +25,7 @@ from PySide6.QtCore import QObject, Signal
 
 from . import __version__
 
-REPO = "F4JCF/rt4d-programmer"
+REPO = "ea1nk/rt4d-programmer"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
 ASSET = "RT4D-Programmer.exe" if sys.platform == "win32" else "RT4D-Programmer-Linux"
@@ -56,8 +56,8 @@ def is_newer(remote, local=__version__):
 
 def can_self_update():
     """Remplacement automatique de l'exécutable compilé, si son dossier est modifiable."""
-    if not getattr(sys, "frozen", False):
-        return False
+    if not getattr(sys, "frozen", False) or sys.platform == "darwin":
+        return False          # macOS : on ouvre la page de téléchargement (application .app non signée)
     return os.access(os.path.dirname(os.path.abspath(sys.executable)), os.W_OK)
 
 

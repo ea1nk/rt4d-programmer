@@ -1,6 +1,14 @@
 # RT4D Programmer
 
-This program programs the **Radtel RT-4D** handheld radio on **Windows and Linux**. It automatically recognises two firmwares:
+**[Español → LEEME.md](LEEME.md)**
+
+> **This project is a fork** of [F4JCF/rt4d-programmer](https://github.com/F4JCF/rt4d-programmer) by Jean-Marie Bouthors (F4JCF), who wrote the original program. It is a derivative work, maintained here by **EA1NK - Shawn** ([ea1nk](https://github.com/ea1nk)). **From version 1.0 it is developed independently: no further changes are sent to the original repository**, and the in-app update check follows the releases of *this* repository.
+>
+> Changes in this fork: multilingual interface (French, English, Spanish, Italian, German) with a **Language** menu, English README, **macOS** build (`.app`, ad-hoc signed) and `/dev/cu.*` ports, the radio's own menus always shown in English (the firmware's default language), and an updater pointing to this repository. The original copyright and license are kept (see [License](#license-and-third-party-components)).
+
+![Channels tab](docs/screenshots/en/channels.png)
+
+This program programs the **Radtel RT-4D** handheld radio on **Windows, Linux and macOS**. It automatically recognises two firmwares:
 
 - the **official Radtel firmware**, from V3.18 onwards (tested with V3.22; V3.25 uses the same memory layout). Data is read and written exactly as the official Radtel software (CPS V2.07) does;
 - the **old official Radtel firmware** (V3.17 and earlier, tested with V3.14): read and write, using the same sequence as the Radtel CPS V1.19 software. After a firmware update, *File > Import a codeplug from an old firmware* also converts an old codeplug to the new format;
@@ -33,6 +41,14 @@ This program programs the **Radtel RT-4D** handheld radio on **Windows and Linux
 - **CSV import and export** of channels and contacts. The “;” separator opens directly in Excel or LibreOffice.
 - Files: `.rt4d` for the official firmware, `.4rdmf` (compatible with RT4D Editor) for REFW. A full `.bin` backup can also be opened to view its content.
 
+## Screenshots
+
+| Radio settings (the radio's own menus, in English) | Startup menu |
+|---|---|
+| ![Radio settings](docs/screenshots/en/radio.png) | ![Startup menu](docs/screenshots/en/startup.png) |
+
+Screenshots use generic demo data. The interface is also available in Spanish: see [LEEME.md](LEEME.md).
+
 ## Installation
 
 From the repository's **Releases** page:
@@ -44,7 +60,9 @@ From the repository's **Releases** page:
   sudo apt install libxcb-cursor0     # needed by the Qt interface on some distributions
   ```
 
-The RT-4D's USB cable creates a COM port (Windows) or `/dev/ttyUSB0` / `/dev/ttyACM0` (Linux).
+- macOS: unzip `RT4D-Programmer-macOS.zip` and move `RT4D-Programmer.app` to Applications. The app is not signed by Apple (only ad-hoc signed), so the first time use right-click → **Open** → Open, or run `xattr -cr RT4D-Programmer.app` once. Updates are not installed automatically on macOS: the Update menu opens the download page.
+
+The RT-4D's USB cable creates a COM port (Windows) or `/dev/ttyUSB0` / `/dev/ttyACM0` (Linux), or `/dev/cu.usbserial-*` / `/dev/cu.usbmodem*` (macOS).
 
 Updates then work as in CAT Pilot: at startup, a window offers “Update now”, “Later” or “Ignore this version”. The **Update** menu turns orange while a version is waiting (discreet check every 6 hours). The new executable is downloaded, checked against its SHA-256 fingerprint, then replaces the old one when the program is closed, and it restarts by itself.
 
@@ -89,10 +107,29 @@ python main.py
 
 The interface is available in French, English, Spanish, Italian and German (menu **Help → Langue / Language**, applied on restart; the system language by default). Each language is a JSON file in `rt4dprog/lang/` (`{"_name": "Español", "strings": {"texte français": "traducción"}}`): French is the key, and a missing text stays in French.
 
-To add a language: copy `rt4dprog/lang/en.json` to `xx.json`, translate the values and change `_name`; it appears in the menu by itself. In the code, every displayed text is written `tr("texte français")` (`N_("…")` for data translated at display time). `python tools/i18n_keys.py` lists the missing texts (`--update` adds them to each file, to be translated). The CSV files (channels, contacts) keep French keys so that they stay interchangeable between languages; in the Radio settings tab the radio's own French label is shown in the tooltip.
+To add a language: copy `rt4dprog/lang/en.json` to `xx.json`, translate the values and change `_name`; it appears in the menu by itself. In the code, every displayed text is written `tr("texte français")` (`N_("…")` for data translated at display time). `python tools/i18n_keys.py` lists the missing texts (`--update` adds them to each file, to be translated). The CSV files (channels, contacts) keep French keys so that they stay interchangeable between languages; the radio's own menus (Radio settings, Key settings and Startup menu tabs) are always shown in English, whatever the interface language, because English is the firmware's default language.
 
-The executables are built by GitHub Actions (`.github/workflows/build.yml`) on every push to `main`. Publishing is automatic: when the version number in `rt4dprog/__init__.py` changes, the `vX.Y.Z` tag and the release are created with the Windows and Linux zips.
+The executables are built by GitHub Actions (`.github/workflows/build.yml`) on every push to `main`. Publishing is automatic: when the version number in `rt4dprog/__init__.py` changes, the `vX.Y.Z` tag and the release are created with the Windows, Linux and macOS zips.
 
-## License
+## License and third-party components
 
-GPL v3. The serial protocol is adapted from the Dual Tachyon tools (Apache 2.0): see `NOTICE`.
+RT4D Programmer is free software, released under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). It is a fork of F4JCF's program, whose copyright notice is kept in [NOTICE](NOTICE); modifications in this fork are also released under GPL v3. The program comes with **no warranty**.
+
+| Component | Use | License |
+|---|---|---|
+| [RT4D Programmer](https://github.com/F4JCF/rt4d-programmer) by F4JCF | Original program this fork is based on | GPL-3.0 |
+| Dual Tachyon [RT-4D-SPIFlash-CLI](https://github.com/DualTachyon/rt-4d-spiflash-cli) and [radtel-rt-4d-flasher-cli](https://github.com/DualTachyon/radtel-rt-4d-flasher-cli) | Serial protocol, rewritten in Python (see `rt4dprog/protocol.py`) | Apache-2.0, © 2025 Dual Tachyon |
+| [Qt for Python (PySide6)](https://doc.qt.io/qtforpython-6/) | User interface; bundled in the executables | LGPL-3.0 (Qt is also available under GPL-3.0 and commercial terms) |
+| [pyserial](https://github.com/pyserial/pyserial) | Serial port access | BSD-3-Clause |
+| [certifi](https://github.com/certifi/python-certifi) | HTTPS certificates (updates, downloads) | MPL-2.0 |
+| [PyInstaller](https://pyinstaller.org) | Build tool for the executables (not a runtime dependency) | GPL-2.0-or-later with the bootloader exception that allows distributing the executables under any license |
+| [Python](https://www.python.org) | Interpreter bundled in the executables | PSF License |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles | Optional background map of the SATER triangulation, downloaded on demand | Data © OpenStreetMap contributors (ODbL); see the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) |
+| [RadioID.net](https://radioid.net) | DMR address book data, downloaded on request | Subject to RadioID.net's terms of use |
+
+Notes:
+
+- The memory map of the official Radtel firmware (V3.18+) was determined for interoperability by analysing the official *RT-4D CPS V2.07* software; **no code from it is used**. The REFW codeplug layout follows the documentation of the [RT4D Editor](https://github.com/jcalado/rt4d-cps) project; no code was copied.
+- **Qt / LGPL**: the executables include PySide6 and Qt as dynamic libraries. You can replace them with your own build; the sources are available from [qt.io](https://www.qt.io/download-open-source) and [code.qt.io](https://code.qt.io/).
+- *Radtel* and *RT-4D* are trademarks of their respective owners. This program is neither affiliated with nor endorsed by Radtel, Dual Tachyon or the RT4D Editor project.
+- Full attribution text: [NOTICE](NOTICE).
