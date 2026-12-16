@@ -1,7 +1,7 @@
 """Onglets d'édition : canaux, contacts, groupes RX, zones, réglages."""
 
 from __future__ import annotations
-from .i18n import N_, tr
+from .i18n import N_, tr, tr_en
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QStyledItemDelegate, QCheckBox, QComboBox, QDoubleSpinBox,
@@ -1170,7 +1170,7 @@ class RadioMenuTab(BaseTab):
         self.boxes = []
         forms = {}
         for menu in (N_("Réglages"), N_("Analogique"), N_("Numérique")):          # clés = menus du poste
-            box = QGroupBox(tr('Menu {0}').format(tr(menu)))
+            box = QGroupBox(tr('Menu {0}').format(tr_en(menu)))      # the radio's menus are shown in English
             forms[menu] = QFormLayout(box)
             col = QVBoxLayout()
             col.addWidget(box)
@@ -1180,12 +1180,11 @@ class RadioMenuTab(BaseTab):
         for menu, num, label, zone, off, choices in self.fields:
             w = QComboBox()
             w.setMaxVisibleItems(20)
-            w.addItems([tr(c) for c in choices])        # libellés du poste traduits (indices inchangés)
-            w.setToolTip(tr('Menu {0}, entrée n°{1} — octet {2} des réglages{3}').format(tr(menu), num, off, '' if zone == 'cfg' else ' n°2')
-                         + ("\n" + tr("Libellé du poste : {0}").format(label) if tr(label) != label else ""))
+            w.addItems([tr_en(c) for c in choices])     # the radio's own labels, in English (indices unchanged)
+            w.setToolTip(tr('Menu {0}, entrée n°{1} — octet {2} des réglages{3}').format(tr_en(menu), num, off, '' if zone == 'cfg' else ' n°2'))
             w.currentIndexChanged.connect(self.save)
             self.widgets[(zone, off)] = w
-            forms[menu].addRow(f"{num:02d}  {tr(label)}", w)
+            forms[menu].addRow(f"{num:02d}  {tr_en(label)}", w)
 
     def refresh(self):
         if not self.cp:
