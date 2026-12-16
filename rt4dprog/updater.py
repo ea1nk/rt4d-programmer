@@ -25,7 +25,7 @@ from PySide6.QtCore import QObject, Signal
 
 from . import __version__
 
-REPO = "F4JCF/rt4d-programmer"
+REPO = "ea1nk/rt4d-programmer"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
 ASSET = "RT4D-Programmer.exe" if sys.platform == "win32" else "RT4D-Programmer-Linux"

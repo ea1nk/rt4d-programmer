@@ -9,7 +9,7 @@ import sys
 import urllib.request
 from typing import Optional
 
-REPO = "F4JCF/rt4d-programmer"
+REPO = "ea1nk/rt4d-programmer"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
 

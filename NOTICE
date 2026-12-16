@@ -1,6 +1,12 @@
 RT4D Programmer
 Copyright (C) 2026 Jean-Marie Bouthors (F4JCF)
-Distribué sous licence GNU GPL v3 (voir LICENSE).
+Modifications of this fork: Copyright (C) 2026 EA1NK - Shawn
+
+This program is a fork and derivative work of RT4D Programmer by F4JCF
+(https://github.com/F4JCF/rt4d-programmer), maintained at
+https://github.com/ea1nk/rt4d-programmer. From version 1.0 it is developed
+independently. Distributed under the GNU GPL v3 (see LICENSE), the same licence
+as the original.
 
 Ce logiciel contient une réécriture en Python du protocole série publié par
 Dual Tachyon dans les projets suivants, sous licence Apache 2.0 :
@@ -20,3 +26,11 @@ code de ce projet n'a été copié.
 
 Radtel et RT-4D sont des marques de leurs propriétaires respectifs. Ce
 logiciel n'est ni affilié à Radtel, ni approuvé par Radtel.
+
+Third-party components (see README.md, "License and third-party components"):
+  - Qt for Python / PySide6   LGPL-3.0 (bundled as dynamic libraries; replaceable)
+  - pyserial                  BSD-3-Clause
+  - certifi                   MPL-2.0
+  - PyInstaller (build tool)  GPL-2.0-or-later with the bootloader exception
+  - Python                    PSF License
+  - OpenStreetMap tiles       data (c) OpenStreetMap contributors, ODbL; optional, downloaded on demand

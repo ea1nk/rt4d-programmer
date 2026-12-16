@@ -1511,7 +1511,7 @@ class MainWindow(QMainWindow):
         box.exec()
 
     def about(self):
-        QMessageBox.about(self, tr("À propos"), tr("<h3>{0} {1}</h3>\n<p>Programmation du Radtel RT-4D (firmware REFW) sous Windows et Linux.</p>\n<p>Réalisé pour F4JCF. Licence GPL v3.</p>\n<p>Protocole série d'après les outils de Dual Tachyon (licence Apache 2.0).\nCarte mémoire du codeplug documentée par le projet RT4D Editor (jcalado).</p>\n<p><b>Aucune garantie</b> : faites toujours une sauvegarde avant d'écrire ou de flasher.</p>").format(APP_NAME, __version__))
+        QMessageBox.about(self, tr("À propos"), tr("<h3>{0} {1}</h3>\n<p>Programmation du Radtel RT-4D (firmware officiel Radtel et REFW) sous Windows, Linux et macOS.</p>\n<p>Fork et œuvre dérivée du RT4D Programmer de F4JCF, maintenu par EA1NK - Shawn (github.com/ea1nk/rt4d-programmer). Licence GPL v3.</p>\n<p>Protocole série d'après les outils de Dual Tachyon (licence Apache 2.0).\nCarte mémoire du codeplug documentée par le projet RT4D Editor (jcalado).</p>\n<p><b>Aucune garantie</b> : faites toujours une sauvegarde avant d'écrire ou de flasher.</p>").format(APP_NAME, __version__))
 
     def closeEvent(self, ev):
         if self.confirm_discard():
