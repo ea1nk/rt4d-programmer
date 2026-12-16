@@ -567,7 +567,7 @@ class AddressBookTab(QWidget):
                 self.update_summary()
 
     def _saved_countries(self):
-        val = self.main.settings.value("ab_countries", "France")
+        val = self.main.settings.value("ab_countries", "")      # no country preselected
         return set(v for v in str(val).split("|") if v)
 
     def _load(self, entries, label):
