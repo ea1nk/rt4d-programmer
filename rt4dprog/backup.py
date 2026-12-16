@@ -1,6 +1,6 @@
 """Sauvegarde automatique sur Nextcloud (ou tout serveur WebDAV : kDrive, ownCloud…).
 
-Même principe que CAT Pilot. Dans un dossier du serveur (« RT4D-Programmer » par défaut) :
+Même principe que CAT Pilot. Dans un dossier du serveur (« RT4D-CPS-Editor » par défaut) :
   sauvegardes/          copie du dossier des sauvegardes du logiciel : sauvegardes complètes
                         de la flash (4 Mo, avec la calibration), états de la radio avant chaque
                         écriture, anciennes polices. Seuls les fichiers nouveaux ou modifiés
@@ -26,7 +26,9 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from . import __version__
 
-DEFAULT_FOLDER = "RT4D-Programmer"
+DEFAULT_FOLDER = "RT4D-CPS-Editor"
+# The Nextcloud backup was removed from the menus: nothing is ever sent unless this is set back to True.
+AVAILABLE = False
 SECRET = ("pass", "pswd", "password", "api", "token")
 SKIP_SUFFIX = (".partiel", ".tmp", "~")
 
@@ -107,6 +109,8 @@ class Backup(QObject):
 
     # -- réglages --
     def configured(self) -> bool:
+        if not AVAILABLE:
+            return False
         return all((self.s.value(k, "") or "").strip() for k in ("nc_url", "nc_user", "nc_pass"))
 
     def folder(self) -> str:
@@ -170,7 +174,7 @@ class Backup(QObject):
     def _req(self, job, method, url, data=None):
         tok = base64.b64encode(f"{job['user'].strip()}:{job['pwd']}".encode()).decode()
         req = urllib.request.Request(url, data=data, method=method, headers={
-            "Authorization": tr('Basic {0}').format(tok), "User-Agent": 'RT4D-Programmer/{0}'.format(__version__)})
+            "Authorization": tr('Basic {0}').format(tok), "User-Agent": 'RT4D-CPS-Editor/{0}'.format(__version__)})
         try:
             with urllib.request.urlopen(req, timeout=120, context=_ssl_context()) as r:
                 return r.status

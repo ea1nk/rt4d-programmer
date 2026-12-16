@@ -15,8 +15,8 @@ from rt4dprog import backup as B  # noqa: E402
 
 
 def test_dav_base():
-    assert B.dav_base("cloud.exemple.fr", "jm", "RT4D-Programmer") == \
-        "https://cloud.exemple.fr/remote.php/dav/files/jm/RT4D-Programmer"
+    assert B.dav_base("cloud.exemple.fr", "jm", "RT4D-CPS-Editor") == \
+        "https://cloud.exemple.fr/remote.php/dav/files/jm/RT4D-CPS-Editor"
     assert B.dav_base("http://192.168.1.16:8080/", "jean marie") == \
         "http://192.168.1.16:8080/remote.php/dav/files/jean%20marie"
     assert B.dav_base("https://connect.drive.infomaniak.com/webdav", "x", "a/b") == \
@@ -97,7 +97,8 @@ def _wait(app, bk, msgs, timeout=10):
     raise AssertionError(f"délai dépassé : {msgs}")
 
 
-def test_envoi_webdav(app, tmp_path):
+def test_envoi_webdav(app, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "AVAILABLE", True)      # the Nextcloud upload is switched off in the application
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Dav)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     Dav.files.clear()
@@ -121,7 +122,7 @@ def test_envoi_webdav(app, tmp_path):
         bk.run()
         _wait(app, bk, msgs)
         assert "faite" in msgs[-1], msgs
-        root = "/remote.php/dav/files/jm/RT4D-Programmer"
+        root = "/remote.php/dav/files/jm/RT4D-CPS-Editor"
         f = Dav.files
         assert f[root + "/sauvegardes/RT4D-flash-complete-2026-11-08.bin"] == b"\xAA" * 4096
         assert f[root + "/sauvegardes/RT4D-avant-ecriture-20261108-210000.rt4d"] == b"cp0"

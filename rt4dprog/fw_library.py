@@ -1,4 +1,4 @@
-"""Flashage depuis RT4D Programmer (idée n°31) : bibliothèque de firmwares, identification,
+"""Flashage depuis RT4D CPS Editor (idée n°31) : bibliothèque de firmwares, identification,
 contrôles avant le flash et journal.
 
 - La bibliothèque est un dossier de l'ordinateur (par défaut « firmwares » dans le dossier des
@@ -30,7 +30,7 @@ FW_EXT = (".bin", ".zip", ".exe")
 KNOWN = {
     "228271fb25d6270065ad773b00c76f113319ea434f12fa3a3173bcf00867d221": (
         tr("F4JCF22 (V3.25, menus FR04)"),
-        tr("Mode discret (Menu F4JCF 14) ; stations surveillées (double bip, liste écrite par RT4D Programmer) ; "
+        tr("Mode discret (Menu F4JCF 14) ; stations surveillées (double bip, liste écrite par RT4D CPS Editor) ; "
         "heure des relevés SATER et des derniers DMR (journal version 2). Menu Version : « F4JCF22 11/2026 ». "
         "Contient F4JCF21.")),
     "2920b897ac109638f464714af06da81bd44af63b81ca73558b4f0f6f7a7f9257": (
@@ -62,7 +62,7 @@ KNOWN = {
         "alterne. Menu Version : « F4JCF16 11/2026 ». Contient F4JCF15.")),
     "b029f531289cc8dd2f9330e35117a6bd0e14cb49db568fdf970da0638c2ca6cb": (
         tr("F4JCF15 (V3.25, menus FR04)"),
-        tr("Réglages des modes depuis RT4D Programmer (Radio → Réglages des modes F4JCF) : canaux "
+        tr("Réglages des modes depuis RT4D CPS Editor (Radio → Réglages des modes F4JCF) : canaux "
         "SATER, valeurs de départ et indicatif de la balise, période du rappel d'indicatif. "
         "Menu Version : « F4JCF15 11/2026 ». Contient F4JCF14.")),
     "a4c0c02904cf7449ebaced9d06419466c26af621dce41d2cd97c59624f10cd56": (

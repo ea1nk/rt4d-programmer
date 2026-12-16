@@ -28,14 +28,14 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            name: RT4D-Programmer-Windows
-            exe: RT4D-Programmer.exe
+            name: RT4D-CPS-Editor-Windows
+            exe: RT4D-CPS-Editor.exe
           - os: ubuntu-22.04
-            name: RT4D-Programmer-Linux
-            exe: RT4D-Programmer
+            name: RT4D-CPS-Editor-Linux
+            exe: RT4D-CPS-Editor
           - os: macos-latest
-            name: RT4D-Programmer-macOS
-            exe: RT4D-Programmer.app
+            name: RT4D-CPS-Editor-macOS
+            exe: RT4D-CPS-Editor.app
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: >
           pyinstaller --noconfirm --onefile --windowed
-          --name RT4D-Programmer
+          --name RT4D-CPS-Editor
           --icon icon.ico
           --add-data "icon.png:."
           --add-data "rt4dprog/lang:rt4dprog/lang"
@@ -83,21 +83,21 @@ jobs:
           done
           iconutil -c icns icon.iconset -o icon.icns
           pyinstaller --noconfirm --onedir --windowed \
-            --name RT4D-Programmer \
+            --name RT4D-CPS-Editor \
             --icon icon.icns \
-            --osx-bundle-identifier org.f4jcf.rt4d-programmer \
+            --osx-bundle-identifier io.github.ea1nk.rt4d-cps-editor \
             --add-data "icon.png:." \
             --add-data "rt4dprog/lang:rt4dprog/lang" \
             --collect-submodules serial.tools \
             --collect-data certifi \
             main.py
           # signature ad hoc (obligatoire sur Apple Silicon ; pas de certificat Apple Developer)
-          codesign --force --deep -s - dist/RT4D-Programmer.app
-          codesign --verify --deep --strict dist/RT4D-Programmer.app
+          codesign --force --deep -s - dist/RT4D-CPS-Editor.app
+          codesign --verify --deep --strict dist/RT4D-CPS-Editor.app
       - name: Fichiers de langue présents dans l'application (macOS)
         if: runner.os == 'macOS'
         run: |
-          n=$(find dist/RT4D-Programmer.app -path '*rt4dprog/lang/*.json' | wc -l)
+          n=$(find dist/RT4D-CPS-Editor.app -path '*rt4dprog/lang/*.json' | wc -l)
           echo "$n fichiers de langue"
           [ "$n" -ge 5 ] || { echo "Fichiers de langue manquants dans le paquet"; exit 1; }
       - name: Test de démarrage macOS
@@ -106,7 +106,7 @@ jobs:
           python - <<'PY'
           import os, subprocess, sys
           env = dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=os.environ.get("RUNNER_TEMP", "/tmp"))
-          p = subprocess.Popen(["dist/RT4D-Programmer.app/Contents/MacOS/RT4D-Programmer"], env=env,
+          p = subprocess.Popen(["dist/RT4D-CPS-Editor.app/Contents/MacOS/RT4D-CPS-Editor"], env=env,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
           try:
               out, _ = p.communicate(timeout=15)
@@ -121,7 +121,7 @@ jobs:
       - name: Fichiers de langue présents dans l'exécutable (Linux)
         if: runner.os == 'Linux'
         run: |
-          n=$(grep -a -o 'rt4dprog/lang/[a-z]*\.json' dist/RT4D-Programmer | sort -u | wc -l)
+          n=$(grep -a -o 'rt4dprog/lang/[a-z]*\.json' dist/RT4D-CPS-Editor | sort -u | wc -l)
           echo "$n fichiers de langue"
           [ "$n" -ge 5 ] || { echo "Fichiers de langue manquants dans le paquet"; exit 1; }
       - name: Test de démarrage Linux (sans libxcb-cursor0 installée, comme sur Linux Mint)
@@ -131,7 +131,7 @@ jobs:
           sudo apt-get install -y -qq xvfb libegl1 libgl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libfontconfig1 libdbus-1-3
           sudo apt-get remove -y -qq libxcb-cursor0
           set +e
-          HOME=$(mktemp -d) timeout 15 xvfb-run -a dist/RT4D-Programmer > start.log 2>&1
+          HOME=$(mktemp -d) timeout 15 xvfb-run -a dist/RT4D-CPS-Editor > start.log 2>&1
           code=$?
           cat start.log
           # 124 = toujours en marche au bout de 15 s : l'interface a démarré
@@ -157,14 +157,14 @@ jobs:
           cp "dist/${{ matrix.exe }}" out/
           cp README.md LICENSE NOTICE out/
           if [ "$RUNNER_OS" = "Windows" ]; then
-            cp dist/RT4D-Programmer.exe rel/RT4D-Programmer.exe
-            cp dist/RT4D-Programmer-Setup-*.exe rel/
+            cp dist/RT4D-CPS-Editor.exe rel/RT4D-CPS-Editor.exe
+            cp dist/RT4D-CPS-Editor-Setup-*.exe rel/
             (cd out && 7z a "../rel/${{ matrix.name }}.zip" . > /dev/null)
           else
             chmod +x "out/${{ matrix.exe }}"
             cp install.sh icon.png out/
             chmod +x out/install.sh
-            cp out/RT4D-Programmer rel/RT4D-Programmer-Linux
+            cp out/RT4D-CPS-Editor rel/RT4D-CPS-Editor-Linux
             (cd out && zip -r "../rel/${{ matrix.name }}.zip" .)
           fi
           ls -l rel
@@ -206,9 +206,9 @@ jobs:
             echo "## Nouveautés"
             git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' | sed '/^$/N;/^\n$/D'
             echo
-            echo "Windows : installez avec RT4D-Programmer-Setup (ou lancez directement RT4D-Programmer.exe)."
-            echo "Linux : RT4D-Programmer-Linux (rendez-le exécutable)."
-            echo "macOS : RT4D-Programmer-macOS.zip (application non signée par Apple : clic droit → Ouvrir la première fois)."
+            echo "Windows : installez avec RT4D-CPS-Editor-Setup (ou lancez directement RT4D-CPS-Editor.exe)."
+            echo "Linux : RT4D-CPS-Editor-Linux (rendez-le exécutable)."
+            echo "macOS : RT4D-CPS-Editor-macOS.zip (application non signée par Apple : clic droit → Ouvrir la première fois)."
             echo "Les versions déjà installées proposent la mise à jour automatiquement (menu « Mise à jour »)."
           } > notes.md
           cat notes.md
@@ -221,6 +221,6 @@ jobs:
         with:
           tag_name: ${{ steps.v.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: RT4D Programmer ${{ steps.v.outputs.tag }}
+          name: RT4D CPS Editor ${{ steps.v.outputs.tag }}
           files: dl/*/*
           body_path: notes.md

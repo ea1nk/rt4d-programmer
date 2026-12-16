@@ -2,8 +2,8 @@
 
 Au lancement de l'exécutable Linux, le logiciel installe (ou met à jour) pour
 l'utilisateur courant, sans droits administrateur :
-  ~/.local/share/icons/hicolor/256x256/apps/rt4d-programmer.png
-  ~/.local/share/applications/rt4d-programmer.desktop
+  ~/.local/share/icons/hicolor/256x256/apps/rt4d-cps-editor.png
+  ~/.local/share/applications/rt4d-cps-editor.desktop
 L'entrée pointe vers l'emplacement actuel de l'exécutable : si celui-ci est
 déplacé, elle est corrigée au lancement suivant.
 """
@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import sys
 
-APP_ID = "rt4d-programmer"
+APP_ID = "rt4d-cps-editor"
 
 
 def _data_home() -> str:
@@ -31,7 +31,7 @@ def icon_source() -> str:
 def desktop_entry(exe: str, icon: str) -> str:
     q = exe.replace("\\", "\\\\").replace('"', '\\"')
     return (
-        '[Desktop Entry]\nType=Application\nVersion=1.0\nName=RT4D Programmer\nGenericName=Programmation Radtel RT-4D\nComment=Programmer le Radtel RT-4D et mettre à jour son firmware\nExec="{0}"\nIcon={1}\nTerminal=false\nCategories=HamRadio;Utility;\nKeywords=radio;RT-4D;Radtel;DMR;codeplug;\nStartupWMClass=RT4D-Programmer\n'.format(q, icon)
+        '[Desktop Entry]\nType=Application\nVersion=1.0\nName=RT4D CPS Editor\nGenericName=Programmation Radtel RT-4D\nComment=Programmer le Radtel RT-4D et mettre à jour son firmware\nExec="{0}"\nIcon={1}\nTerminal=false\nCategories=HamRadio;Utility;\nKeywords=radio;RT-4D;Radtel;DMR;codeplug;\nStartupWMClass=RT4D-Programmer\n'.format(q, icon)
     )
 
 

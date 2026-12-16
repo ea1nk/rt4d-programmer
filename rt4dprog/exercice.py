@@ -50,7 +50,7 @@ def to_gpx(jr: J.Journal, decl: float = 0.0, power_on=None) -> str:
     """GPX 1.1 : un point par relevé positionné (avec l'heure si l'allumage est connu), le point estimé,
     et chaque relèvement sous forme de route de deux points."""
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<gpx version="1.1" creator="RT4D Programmer" xmlns="http://www.topografix.com/GPX/1/1">']
+           '<gpx version="1.1" creator="RT4D CPS Editor" xmlns="http://www.topografix.com/GPX/1/1">']
     for r in jr.releves:
         if r.lat is None:
             continue
@@ -178,7 +178,7 @@ th{background:#eef1f5} .meta td{border:none;padding:1px 8px 1px 0} .small{font-s
         th_rel="".join("<th>%s</th>" % tr(h) for h in (N_("N°"), N_("Heure"), N_("Niveau max"), N_("Chrono"), N_("Touche"),
                                                          N_("Azimut"), N_("Position"), N_("Locator"))),
         th_st="".join("<th>%s</th>" % tr(h) for h in (N_("Indicatif"), N_("ID"), N_("Groupe"), N_("Passages"), N_("Dernier passage"))),
-        l_made=tr("Établi le %s avec RT4D Programmer à partir du journal de la radio (firmware F4JCF).")
+        l_made=tr("Établi le %s avec RT4D CPS Editor à partir du journal de la radio (firmware F4JCF).")
         % dt.datetime.now().strftime("%d/%m/%Y %H:%M"),
         titre=e(meta.get("titre") or tr("Compte rendu d'exercice SATER")), date=e(meta.get("date")),
         lieu=e(meta.get("lieu")), op=e(meta.get("operateur")), balise=e(meta.get("balise")),

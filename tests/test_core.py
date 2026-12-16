@@ -449,11 +449,11 @@ def test_install_and_restart_linux(monkeypatch, tmp_path):
     cmds = []
     monkeypatch.setattr(updater, "spawn_detached", lambda c: cmds.append(c))
     monkeypatch.setattr(updater.sys, "platform", "linux")
-    monkeypatch.setattr(updater.sys, "executable", str(tmp_path / "RT4D-Programmer"))
+    monkeypatch.setattr(updater.sys, "executable", str(tmp_path / "RT4D-CPS-Editor"))
     new = tmp_path / "new"
     new.write_bytes(b"\x7fELF")
     updater.install_and_restart(str(new))
-    assert cmds and "mv -f" in cmds[0][2] and str(tmp_path / "RT4D-Programmer") in cmds[0][2]
+    assert cmds and "mv -f" in cmds[0][2] and str(tmp_path / "RT4D-CPS-Editor") in cmds[0][2]
 
 
 def test_stock_keys(stock_radio, tmp_path):
@@ -783,12 +783,12 @@ def test_linux_desktop_entry(tmp_path, monkeypatch):
     from rt4dprog import linux_desktop as LD
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    assert LD.install("/opt/rt4d/RT4D-Programmer") is True
-    assert LD.install("/opt/rt4d/RT4D-Programmer") is False       # déjà à jour
-    txt = (tmp_path / "applications" / "rt4d-programmer.desktop").read_text()
-    assert 'Exec="/opt/rt4d/RT4D-Programmer"' in txt
-    assert (tmp_path / "icons/hicolor/256x256/apps/rt4d-programmer.png").exists()
-    assert LD.install("/home/x/RT4D-Programmer") is True           # exécutable déplacé
+    assert LD.install("/opt/rt4d/RT4D-CPS-Editor") is True
+    assert LD.install("/opt/rt4d/RT4D-CPS-Editor") is False       # déjà à jour
+    txt = (tmp_path / "applications" / "rt4d-cps-editor.desktop").read_text()
+    assert 'Exec="/opt/rt4d/RT4D-CPS-Editor"' in txt
+    assert (tmp_path / "icons/hicolor/256x256/apps/rt4d-cps-editor.png").exists()
+    assert LD.install("/home/x/RT4D-CPS-Editor") is True           # exécutable déplacé
 
 
 def test_accent_names():

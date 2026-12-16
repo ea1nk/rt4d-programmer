@@ -2,7 +2,7 @@
 
 Formats reconnus automatiquement :
   - CSV de CHIRP (colonnes Location, Name, Frequency, Duplex, Offset, Tone…) ;
-  - CSV de RT4D Programmer (Fichier → Exporter les canaux) ;
+  - CSV de RT4D CPS Editor (Fichier → Exporter les canaux) ;
   - CSV « libre » : une colonne de fréquence et, si présentes, nom, décalage, sens, sous-ton…
     (noms de colonnes en français ou en anglais, séparateur ; , ou tabulation) ;
   - texte simple : une fréquence par ligne, suivie éventuellement d'un nom
@@ -179,7 +179,7 @@ def _chirp_entry(r: dict) -> Optional[PlanEntry]:
     return e
 
 
-# CSV libre / RT4D Programmer ----------------------------------------------------
+# CSV libre / RT4D CPS Editor ----------------------------------------------------
 
 _F_RX = ("rx (mhz)", "rx", "fréquence rx", "frequence rx", "freq rx", "réception", "reception",
          "fréquence", "frequence", "freq", "freq.", "fréquence (mhz)", "frequence (mhz)",
@@ -291,7 +291,7 @@ def parse_plan(text: str) -> Plan:
         _text_entries(text, plan)
         return plan
     else:
-        plan = Plan(tr("RT4D Programmer") if first.startswith("n°;nom;mode") else "CSV")
+        plan = Plan(tr("RT4D CPS Editor") if first.startswith("n°;nom;mode") else "CSV")
         fn = _free_entry
     rows = _rows(text)
     if rows and not any(_get(r, *_F_RX, "frequency") for r in rows[:20]):
