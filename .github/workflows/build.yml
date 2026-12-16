@@ -199,17 +199,27 @@ jobs:
           else
             echo "publish=yes" >> "$GITHUB_OUTPUT"
           fi
-      - name: Notes de version (message du dernier commit)
+      - name: Release notes (English and Spanish; the last commit message holds both)
         if: steps.v.outputs.publish == 'yes'
         run: |
           {
-            echo "## Nouveautés"
+            echo "## What's new / Novedades"
+            echo
             git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' | sed '/^$/N;/^\n$/D'
             echo
-            echo "Windows : installez avec RT4D-CPS-Editor-Setup (ou lancez directement RT4D-CPS-Editor.exe)."
-            echo "Linux : RT4D-CPS-Editor-Linux (rendez-le exécutable)."
-            echo "macOS : RT4D-CPS-Editor-macOS.zip (application non signée par Apple : clic droit → Ouvrir la première fois)."
-            echo "Les versions déjà installées proposent la mise à jour automatiquement (menu « Mise à jour »)."
+            echo "---"
+            echo
+            echo "### Downloads"
+            echo "- **Windows**: install with \`RT4D-CPS-Editor-Setup\`, or run \`RT4D-CPS-Editor.exe\` directly."
+            echo "- **Linux**: \`RT4D-CPS-Editor-Linux\` (make it executable)."
+            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (not signed by Apple: right-click → Open the first time)."
+            echo "- Installed versions offer the update automatically (Update menu)."
+            echo
+            echo "### Descargas"
+            echo "- **Windows**: instale con \`RT4D-CPS-Editor-Setup\`, o ejecute \`RT4D-CPS-Editor.exe\` directamente."
+            echo "- **Linux**: \`RT4D-CPS-Editor-Linux\` (hágalo ejecutable)."
+            echo "- **macOS**: \`RT4D-CPS-Editor-macOS.zip\` (sin firma de Apple: clic derecho → Abrir la primera vez)."
+            echo "- Las versiones ya instaladas ofrecen la actualización automáticamente (menú Actualización)."
           } > notes.md
           cat notes.md
       - uses: actions/download-artifact@v4
